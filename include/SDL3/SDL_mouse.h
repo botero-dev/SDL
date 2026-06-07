@@ -145,6 +145,20 @@ typedef enum SDL_MouseWheelDirection
 } SDL_MouseWheelDirection;
 
 /**
+ * Sources from the scroll event
+ *
+ * \since This enum is available since SDL 3.6.0.
+ */
+typedef enum SDL_MouseWheelSource
+{
+    SDL_MOUSEWHEEL_SOURCE_UNSPECIFIED,    /**< The system didn't provide source info. Presumably is a wheel. */
+    SDL_MOUSEWHEEL_SOURCE_WHEEL,          /**< Event comes from wheel rotation */
+    SDL_MOUSEWHEEL_SOURCE_TOUCH,          /**< Event comes from touchpad two-finger gesture or similar */
+    SDL_MOUSEWHEEL_SOURCE_CONTINUOUS,     /**< Event comes from other source that reports continuous scrolling events */
+    SDL_MOUSEWHEEL_SOURCE_WHEEL_TILT,     /**< Event comes from mouse wheel being tilted sideways */
+} SDL_MouseWheelSource;
+
+/**
  * Animated cursor frame info.
  *
  * \since This struct is available since SDL 3.4.0.

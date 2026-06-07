@@ -1125,7 +1125,7 @@ static void pointer_handle_axis_common_v1(SDL_WaylandSeat *seat,
         x /= WAYLAND_WHEEL_AXIS_UNIT;
         y /= WAYLAND_WHEEL_AXIS_UNIT;
 
-        SDL_SendMouseWheel(nsTimestamp, window->sdlwindow, seat->pointer.sdl_id, x, y, SDL_MOUSEWHEEL_NORMAL);
+        SDL_SendMouseWheel(nsTimestamp, window->sdlwindow, seat->pointer.sdl_id, x, y, SDL_MOUSEWHEEL_NORMAL, SDL_MOUSEWHEEL_SOURCE_UNSPECIFIED);
     }
 }
 
@@ -1257,6 +1257,7 @@ static void pointer_dispatch_axis(SDL_WaylandSeat *seat)
 {
     float x, y;
     SDL_MouseWheelDirection direction = seat->pointer.pending_frame.axis.direction;
+    SDL_MouseWheelSource source = seat->pointer.pending_frame.axis.source;
 
     switch (seat->pointer.pending_frame.axis.x_axis_type) {
     case SDL_WAYLAND_AXIS_EVENT_CONTINUOUS:
@@ -1288,13 +1289,8 @@ static void pointer_dispatch_axis(SDL_WaylandSeat *seat)
         break;
     }
 
-    SDL_MouseID pointer_id = seat->pointer.sdl_id;
-    if (seat->pointer.pending_frame.axis.source == SDL_WAYLAND_AXIS_SOURCE_FINGER) {
-        pointer_id = SDL_TOUCH_MOUSEID;
-    }
-
     SDL_SendMouseWheel(seat->pointer.pending_frame.timestamp_ns,
-                       seat->pointer.focus->sdlwindow, pointer_id, x, y, direction);
+                       seat->pointer.focus->sdlwindow, seat->pointer.sdl_id, x, y, direction, source);
 }
 
 static void pointer_handle_frame(void *data, struct wl_pointer *pointer)
@@ -1359,7 +1355,21 @@ static void pointer_handle_axis_source(void *data, struct wl_pointer *pointer,
 {
     SDL_WaylandSeat *seat = data;
     seat->pointer.pending_frame.have_axis = true;
-    seat->pointer.pending_frame.axis.source = axis_source;
+    switch (axis_source) {
+        case WL_POINTER_AXIS_SOURCE_WHEEL:
+            seat->pointer.pending_frame.axis.source = SDL_MOUSEWHEEL_SOURCE_WHEEL;
+            break;
+        case WL_POINTER_AXIS_SOURCE_FINGER:
+            seat->pointer.pending_frame.axis.source = SDL_MOUSEWHEEL_SOURCE_TOUCH;
+            break;
+        case WL_POINTER_AXIS_SOURCE_CONTINUOUS:
+            seat->pointer.pending_frame.axis.source = SDL_MOUSEWHEEL_SOURCE_CONTINUOUS;
+            break;
+        case WL_POINTER_AXIS_SOURCE_WHEEL_TILT:
+            seat->pointer.pending_frame.axis.source = SDL_MOUSEWHEEL_SOURCE_WHEEL_TILT;
+            break;
+    }
+    
 }
 
 static void pointer_handle_axis_stop(void *data, struct wl_pointer *pointer,

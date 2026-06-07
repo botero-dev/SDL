@@ -506,6 +506,7 @@ typedef struct SDL_MouseWheelEvent
     float mouse_y;      /**< Y coordinate, relative to window */
     Sint32 integer_x;   /**< The amount scrolled horizontally, accumulated to whole scroll "ticks" (added in 3.2.12) */
     Sint32 integer_y;   /**< The amount scrolled vertically, accumulated to whole scroll "ticks" (added in 3.2.12) */
+    SDL_MouseWheelSource source;    /**< Type of interaction that emitted the event */
 } SDL_MouseWheelEvent;
 
 /**
