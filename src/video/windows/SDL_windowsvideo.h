@@ -553,6 +553,7 @@ struct SDL_VideoData
     BOOL (WINAPI *GetPointerType)(UINT32 pointerId, POINTER_INPUT_TYPE *pointerType);
     BOOL (WINAPI *GetPointerPenInfo)(UINT32 pointerId, POINTER_PEN_INFO *penInfo);
     BOOL (WINAPI *GetPointerDeviceRects)(HANDLE device, RECT *pointerDeviceRect, RECT *displayRect);
+    BOOL (WINAPI *RegisterPointerInputTarget)(HWND hwnd, POINTER_INPUT_TYPE pointerType, ULONG *id);
     /* *INDENT-ON* */ // clang-format on
 
     // DPI functions

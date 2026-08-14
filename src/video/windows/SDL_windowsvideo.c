@@ -275,6 +275,7 @@ static SDL_VideoDevice *WIN_CreateDevice(void)
         data->GetPointerType = (BOOL (WINAPI *)(UINT32, POINTER_INPUT_TYPE *))SDL_LoadFunction(data->userDLL, "GetPointerType");
         data->GetPointerPenInfo = (BOOL (WINAPI *)(UINT32, POINTER_PEN_INFO *))SDL_LoadFunction(data->userDLL, "GetPointerPenInfo");
         data->GetPointerDeviceRects = (BOOL (WINAPI *)(HANDLE, RECT *, RECT *))SDL_LoadFunction(data->userDLL, "GetPointerDeviceRects");
+        data->RegisterPointerInputTarget = (BOOL (WINAPI *)(HWND, POINTER_INPUT_TYPE, ULONG *))SDL_LoadFunction(data->userDLL, "RegisterPointerInputTarget");
         /* *INDENT-ON* */ // clang-format on
     } else {
         SDL_ClearError();

@@ -691,7 +691,7 @@ static void WIN_SetKeyboardFocus(SDL_Window *window, bool set_active_focus)
 
 bool WIN_CreateWindow(SDL_VideoDevice *_this, SDL_Window *window, SDL_PropertiesID create_props)
 {
-    SDL_VideoData *videodata = _this->internal;
+      SDL_VideoData *videodata = _this->internal;
     HWND hwnd = (HWND)SDL_GetPointerProperty(create_props, SDL_PROP_WINDOW_CREATE_WIN32_HWND_POINTER, SDL_GetPointerProperty(create_props, "sdl2-compat.external_window", NULL));
     HWND parent = NULL;
     if (hwnd) {
@@ -699,6 +699,11 @@ bool WIN_CreateWindow(SDL_VideoDevice *_this, SDL_Window *window, SDL_Properties
 
         if (!SetupWindowData(_this, window, hwnd, parent)) {
             return false;
+        }
+
+        if (videodata->RegisterPointerInputTarget) {
+            ULONG id = 0;
+            videodata->RegisterPointerInputTarget(hwnd, PT_POINTER, &id);
         }
     } else {
         DWORD style = STYLE_BASIC;
@@ -750,8 +755,13 @@ bool WIN_CreateWindow(SDL_VideoDevice *_this, SDL_Window *window, SDL_Properties
                window is already shown after this and windows with WS_MINIMIZE do not generate a WM_SHOWWINDOW. This
                means you can't currently create a window that is initially hidden and is minimized when shown.
             */
-            window->flags &= ~SDL_WINDOW_HIDDEN;
+               window->flags &= ~SDL_WINDOW_HIDDEN;
             ShowWindow(hwnd, SW_SHOWMINNOACTIVE);
+        }
+
+        if (videodata->RegisterPointerInputTarget) {
+            ULONG id = 0;
+            videodata->RegisterPointerInputTarget(hwnd, PT_POINTER, &id);
         }
     }
 
